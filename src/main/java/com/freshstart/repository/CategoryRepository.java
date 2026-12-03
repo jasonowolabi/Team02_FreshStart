@@ -1,0 +1,10 @@
+package com.freshstart.repository;
+
+import com.freshstart.model.Category;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface CategoryRepository extends JpaRepository<Category, Long> {
+    Optional<Category> findByCategoryNameIgnoreCase(String categoryName);
+    boolean existsByCategoryNameIgnoreCase(String categoryName);
+}
