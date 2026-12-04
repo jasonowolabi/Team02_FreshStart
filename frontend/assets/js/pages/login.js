@@ -18,6 +18,8 @@
     return;
   }
 
+  FS.util.addPasswordToggles(form);
+
   if (new URLSearchParams(location.search).get('next')) {
     alertBox.className = 'fs-alert';
     alertBox.textContent = 'Please log in to continue.';
@@ -34,8 +36,7 @@
       password: form.elements.password.value
     };
 
-    submit.disabled = true;
-    submit.textContent = 'Logging in…';
+    FS.util.setButtonLoading(submit, true, 'Logging in…');
 
     FS.api.post('/auth/login', body).then(function (auth) {
       FS.session.save(auth);
@@ -43,8 +44,10 @@
     }).catch(function (error) {
       FS.util.applyFieldErrors(form, error.fieldErrors);
       FS.util.showError(alertBox, error.status === 400 ? { message: 'Please check the highlighted fields.' } : error);
-      submit.disabled = false;
-      submit.textContent = 'Log in';
+      FS.util.setButtonLoading(submit, false);
+      FS.motion.shake(form.closest('.fs-card'));
+      var firstInvalid = form.querySelector('[aria-invalid="true"]');
+      (firstInvalid || form.elements.password).focus();
     });
   });
 })();

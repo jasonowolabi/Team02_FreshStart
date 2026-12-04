@@ -20,3 +20,43 @@
     }).join('');
   }).catch(function () { /* keep the static questions */ });
 })();
+
+// Contact form and newsletter: the backend has no endpoint for them yet, so
+// instead of pretending to send, explain where to get help right now.
+(function () {
+  'use strict';
+
+  function showNote(form, html) {
+    var note = form.parentNode.querySelector('.fs-form-note');
+    if (!note) {
+      note = document.createElement('div');
+      note.className = 'fs-form-note';
+      note.setAttribute('role', 'status');
+      form.insertAdjacentElement('afterend', note);
+    }
+    note.innerHTML = html;
+  }
+
+  var contact = document.getElementById('contact-form');
+  if (contact) {
+    contact.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!contact.reportValidity()) return;
+      showNote(contact,
+        '<strong>Online messages are not available yet.</strong> For a quick answer, ' +
+        'search the <a href="faqs.html">FAQs</a> or contact the right office in ' +
+        '<a href="services.html">Student Services</a>. Your question is still here if you want to copy it.');
+    });
+  }
+
+  var newsletter = document.getElementById('newsletter-form');
+  if (newsletter) {
+    newsletter.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!newsletter.reportValidity()) return;
+      showNote(newsletter,
+        '<strong>Email updates are coming soon.</strong> Until then, ' +
+        '<a href="register.html">create an account</a> and your checklist will keep track of every deadline.');
+    });
+  }
+})();

@@ -151,6 +151,39 @@
     });
   }
 
+  // Adds a "Show"/"Hide" button inside every password input in `root`.
+  function addPasswordToggles(root) {
+    root.querySelectorAll('input[type="password"]').forEach(function (input) {
+      var wrapper = document.createElement('div');
+      wrapper.className = 'fs-password';
+      input.parentNode.insertBefore(wrapper, input);
+      wrapper.appendChild(input);
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'fs-password__toggle';
+      button.textContent = 'Show';
+      button.setAttribute('aria-label', 'Show password');
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', function () {
+        var showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        button.textContent = showing ? 'Show' : 'Hide';
+        button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        button.setAttribute('aria-pressed', String(!showing));
+      });
+      wrapper.appendChild(button);
+    });
+  }
+
+  // Puts a button into (or out of) its "working…" state with a spinner.
+  function setButtonLoading(button, loading, label) {
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    button.disabled = loading;
+    button.classList.toggle('is-loading', loading);
+    button.setAttribute('aria-busy', String(loading));
+    button.textContent = loading ? (label || 'Please wait…') : button.dataset.label;
+  }
+
   // Only allow redirects to pages of this site (e.g. "checklist.html?x=1").
   function safeNextPage(fallback) {
     var next = new URLSearchParams(location.search).get('next') || '';
@@ -180,6 +213,8 @@
       showError: showError,
       debounce: debounce,
       applyFieldErrors: applyFieldErrors,
+      addPasswordToggles: addPasswordToggles,
+      setButtonLoading: setButtonLoading,
       safeNextPage: safeNextPage,
       redirectToLogin: redirectToLogin
     }

@@ -11,6 +11,17 @@
     return;
   }
 
+  FS.util.addPasswordToggles(form);
+
+  function fail(fieldErrors, message) {
+    FS.util.applyFieldErrors(form, fieldErrors);
+    if (message) FS.util.showError(alertBox, { message: message });
+    FS.motion.shake(form.closest('.fs-card'));
+    var firstInvalid = form.querySelector('[aria-invalid="true"]');
+    if (firstInvalid) firstInvalid.focus();
+    else alertBox.scrollIntoView({ behavior: FS.motion.reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  }
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     alertBox.hidden = true;
@@ -25,25 +36,19 @@
     };
 
     // Checked here only; the backend does not receive the confirmation.
-    if (values.password !== form.elements.confirmPassword.value) {
-      FS.util.applyFieldErrors(form, { confirmPassword: 'Passwords do not match.' });
-      form.elements.confirmPassword.focus();
+    if (values.password && values.password !== form.elements.confirmPassword.value) {
+      fail({ confirmPassword: 'Passwords do not match.' });
       return;
     }
     FS.util.applyFieldErrors(form, null);
-
-    submit.disabled = true;
-    submit.textContent = 'Creating your account…';
+    FS.util.setButtonLoading(submit, true, 'Creating your account…');
 
     FS.api.post('/auth/register', values).then(function (auth) {
       FS.session.save(auth);
       location.href = 'checklist.html?welcome=1';
     }).catch(function (error) {
-      FS.util.applyFieldErrors(form, error.fieldErrors);
-      FS.util.showError(alertBox, error.status === 400 && error.fieldErrors ? { message: 'Please fix the highlighted fields.' } : error);
-      submit.disabled = false;
-      submit.textContent = 'Create account';
-      alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      FS.util.setButtonLoading(submit, false);
+      fail(error.fieldErrors, error.status === 400 && error.fieldErrors ? 'Please fix the highlighted fields.' : error.message);
     });
   });
 })();

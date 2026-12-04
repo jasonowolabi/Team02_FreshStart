@@ -70,6 +70,7 @@ frontend/
     │   ├── config.js       # Backend address. Change it here if the API moves.
     │   ├── api.js          # fetch() wrapper, login session, error messages, helpers
     │   ├── layout.js       # Shared header, menu and footer. Edit navigation here.
+    │   ├── motion.js       # Scroll reveals, header shadow, count-up, toasts
     │   ├── listing.js      # Reusable search + filter + pagination list
     │   └── pages/          # One script per page
     ├── fonts/              # Google Fonts stylesheets
@@ -80,6 +81,19 @@ frontend/
 title and content, create its script in `assets/js/pages/`, then add a link to
 `NAV_LINKS` in `assets/js/layout.js`.
 
+## Motion and accessibility
+
+- Motion settings live at the top of the "Motion system" section in `app.css`:
+  one easing curve (`--fs-ease`) and three durations (`--fs-fast` 150ms for hover and
+  press, `--fs-base` 240ms for menus and toggles, `--fs-slow` 560ms for content entering).
+  Only `opacity` and `transform` are animated, so it stays smooth on low-end phones.
+- Sections fade up as they scroll into view: `[data-reveal]` on the home page and
+  `.fs-reveal` anywhere else (driven by `motion.js`).
+- If a visitor has *reduce motion* turned on in their device settings, every
+  animation is switched off and content simply appears.
+- All pages pass an automated accessibility audit (axe-core, WCAG 2.1 AA) with no
+  violations. Buttons and links are at least 44px tall on phones.
+
 **`main.css` caveat:** it only contains the Tailwind classes the original home page
 used, so a Tailwind class you add yourself (e.g. `lg:grid-cols-4`) may do nothing.
 Put new styles in `app.css` instead.
@@ -87,7 +101,8 @@ Put new styles in `app.css` instead.
 ## Not connected yet
 
 - **Contact form and newsletter sign-up** on the home page: the backend has no
-  endpoints for them yet.
+  endpoints for them yet, so submitting shows a note pointing to the FAQs and
+  Student Services rather than pretending the message was sent.
 - **Admin pages:** the backend has `/api/v1/admin/**` endpoints for managing content,
   but there is no admin screen yet. Admins can log in, but they land on the home page.
 - The phone number `(512) 555-0142` and the testimonials on the home page are

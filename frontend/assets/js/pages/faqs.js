@@ -13,7 +13,9 @@
         return (categories || []).map(function (c) { return { value: c.categoryId, label: c.categoryName }; });
       });
     },
-    emptyMessage: 'No questions match your search. Try another word, or ask us directly on the Contact form.',
+    emptyMessage: 'No questions match your search. Try a different word, or pick another topic.',
+    noun: ['question', 'questions'],
+    skeleton: 'rows',
     renderItems: function (faqs) {
       return '<div class="fs-faq">' + faqs.map(function (faq) {
         var tags = (faq.tags || []).map(function (tag) { return '<span class="fs-badge">#' + esc(tag) + '</span>'; }).join('');

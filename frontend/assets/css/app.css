@@ -58,14 +58,12 @@
 @media (min-width: 640px) { .fs-account { display: inline-flex; } }
 @media (min-width: 1024px) { .fs-desktop-nav { display: flex; } .fs-menu-btn { display: none; } }
 
-.fs-mobile-menu { display: none; border-top: 1px solid rgb(var(--f-border)); background: rgb(var(--f-bg)); max-height: calc(100vh - 68px); overflow-y: auto; }
-.fs-mobile-menu.is-open { display: block; }
+.fs-mobile-menu { border-top: 1px solid rgb(var(--f-border)); background: rgb(var(--f-bg)); max-height: calc(100vh - 68px); overflow-y: auto; }
 .fs-mobile-menu a, .fs-mobile-menu button {
   display: block; width: 100%; text-align: left; padding: .85rem 1.25rem;
   border: 0; border-bottom: 1px solid rgb(var(--f-border)); background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
 }
 .fs-mobile-menu a.is-active { color: rgb(var(--f-primary)); }
-@media (min-width: 1024px) { .fs-mobile-menu.is-open { display: none; } }
 
 /* ---------- Footer ---------- */
 .fs-footer-grid { display: grid; gap: 2.5rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
@@ -144,8 +142,7 @@ select.fs-input { appearance: auto; }
 .fs-faq details { border-bottom: 1px solid rgb(var(--f-border)); padding: 1.15rem 0; }
 .fs-faq summary { display: flex; justify-content: space-between; gap: 1rem; cursor: pointer; font-size: 1.1rem; font-weight: 700; list-style: none; }
 .fs-faq summary::-webkit-details-marker { display: none; }
-.fs-faq summary::after { content: "+"; flex: none; font-size: 1.4rem; line-height: 1; color: rgb(var(--f-muted-fg)); }
-.fs-faq details[open] summary::after { content: "–"; }
+.fs-faq summary::after { flex: none; color: rgb(var(--f-muted-fg)); }
 .fs-faq__answer { margin-top: .75rem; color: rgb(var(--f-muted-fg)); line-height: 1.65; }
 
 /* ---------- Long-form content (academic guides) ---------- */
@@ -172,3 +169,173 @@ select.fs-input { appearance: auto; }
 .fs-pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem; font-weight: 600; color: rgb(var(--f-muted-fg)); }
 
 .fs-main { flex: 1 0 auto; }
+
+/* =====================================================================
+ * Motion system
+ * One easing curve (the one the original design uses) and three
+ * durations. Only opacity and transform are animated, so motion stays
+ * smooth on low-end phones. Everything is switched off for people who
+ * ask their device to reduce motion (bottom of this file).
+ * ===================================================================== */
+:root {
+  --fs-ease: cubic-bezier(.2, .7, .2, 1);
+  --fs-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --fs-fast: 150ms;   /* hover, press, colour changes */
+  --fs-base: 240ms;   /* menus, toggles, small state changes */
+  --fs-slow: 560ms;   /* content entering the page */
+}
+
+@keyframes fs-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fs-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes fs-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes fs-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes fs-spin { to { transform: rotate(360deg); } }
+@keyframes fs-toast-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Page entrance: hero text rises in, in sequence */
+.fs-page-hero .fs-container > * { animation: fs-fade-up var(--fs-slow) var(--fs-ease) both; }
+.fs-page-hero .fs-container > :nth-child(2) { animation-delay: 60ms; }
+.fs-page-hero .fs-container > :nth-child(3) { animation-delay: 120ms; }
+.fs-section { animation: fs-fade-in var(--fs-slow) var(--fs-ease) 120ms both; }
+
+/* Items rendered from the backend rise in one after another (--i set by JS) */
+.fs-enter { animation: fs-fade-up var(--fs-slow) var(--fs-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Scroll reveal for new pages (the home page uses the original [data-reveal]) */
+.fs-reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--fs-slow) var(--fs-ease), transform var(--fs-slow) var(--fs-ease); }
+.fs-reveal.is-in { opacity: 1; transform: none; }
+
+/* Header gets a soft shadow once the page scrolls (rule exists in main.css) */
+.flash-header { transition: box-shadow var(--fs-base) var(--fs-ease); }
+
+/* Buttons, chips and links: quick feedback */
+.fs-btn, .fs-chip, .fs-nav-link, .fs-icon-btn, .fs-menu-btn, .fs-link, .ft-link {
+  transition: background-color var(--fs-fast) ease, color var(--fs-fast) ease, border-color var(--fs-fast) ease,
+              box-shadow var(--fs-fast) ease, transform var(--fs-fast) var(--fs-ease), filter var(--fs-fast) ease;
+}
+.fs-btn:active:not(:disabled), .fs-chip:active, .fs-icon-btn:active { transform: scale(.97); }
+.fs-input { transition: border-color var(--fs-fast) ease, box-shadow var(--fs-fast) ease; }
+.fs-input:focus { outline: none; border-color: rgb(var(--f-primary)); box-shadow: 0 0 0 4px rgb(var(--f-primary) / .14); }
+
+/* Cards lift slightly on hover (same feel as the home page's .flash-lift) */
+.fs-card--interactive { transition: transform var(--fs-base) var(--fs-ease), box-shadow var(--fs-base) var(--fs-ease), border-color var(--fs-base) ease; }
+.fs-card--interactive:hover { transform: translateY(-3px); box-shadow: var(--f-shadow-lift); border-color: rgb(var(--f-primary) / .25); }
+
+/* Mobile menu slides down; the menu icon turns into an X */
+.fs-mobile-menu { display: block; visibility: hidden; opacity: 0; transform: translateY(-8px); position: absolute; left: 0; right: 0; top: 100%;
+  box-shadow: 0 18px 30px rgb(0 0 0 / .08);
+  transition: opacity var(--fs-base) var(--fs-ease), transform var(--fs-base) var(--fs-ease), visibility 0s linear var(--fs-base); }
+.fs-mobile-menu.is-open { visibility: visible; opacity: 1; transform: none; transition: opacity var(--fs-base) var(--fs-ease), transform var(--fs-base) var(--fs-ease), visibility 0s; }
+@media (min-width: 1024px) { .fs-mobile-menu, .fs-mobile-menu.is-open { display: none; } }
+.fs-menu-btn svg path { transition: transform var(--fs-base) var(--fs-ease), opacity var(--fs-fast) ease; transform-origin: 12px 12px; }
+.fs-menu-btn[aria-expanded="true"] svg path:nth-child(1) { opacity: 0; }
+.fs-menu-btn[aria-expanded="true"] svg path:nth-child(2) { transform: translateY(-6px) rotate(-45deg); }
+.fs-menu-btn[aria-expanded="true"] svg path:nth-child(3) { transform: translateY(6px) rotate(45deg); }
+
+/* FAQ answers open smoothly where the browser supports it (Chrome/Edge 131+),
+   and simply open instantly elsewhere */
+@supports (interpolate-size: allow-keywords) {
+  .fs-faq, #home-faq-list { interpolate-size: allow-keywords; }
+  .fs-faq details::details-content, #home-faq-list details::details-content {
+    block-size: 0; overflow: clip; opacity: 0;
+    transition: block-size var(--fs-base) var(--fs-ease-in-out), opacity var(--fs-base) ease, content-visibility var(--fs-base) allow-discrete;
+  }
+  .fs-faq details[open]::details-content, #home-faq-list details[open]::details-content { block-size: auto; opacity: 1; }
+}
+.fs-faq summary::after { content: ""; width: .6rem; height: .6rem; margin: .35rem .35rem 0 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--fs-base) var(--fs-ease); }
+.fs-faq details[open] summary::after { content: ""; transform: translateY(.3rem) rotate(-135deg); }
+.fs-faq summary { transition: color var(--fs-fast) ease; }
+.fs-faq summary:hover { color: rgb(var(--f-primary)); }
+
+/* Loading skeletons (grey shimmering blocks in the shape of the content) */
+.fs-skeleton { display: grid; gap: 1.25rem; }
+.fs-skeleton__block { border-radius: var(--f-radius); min-height: 9rem;
+  background: linear-gradient(90deg, rgb(var(--f-muted)) 25%, rgb(var(--f-border) / .7) 50%, rgb(var(--f-muted)) 75%);
+  background-size: 200% 100%; animation: fs-shimmer 1.4s linear infinite; }
+.fs-skeleton--rows .fs-skeleton__block { min-height: 3.25rem; border-radius: 14px; }
+@media (min-width: 768px) { .fs-skeleton--grid-2 { grid-template-columns: repeat(2, 1fr); } .fs-skeleton--grid-3 { grid-template-columns: repeat(3, 1fr); } }
+[data-results][aria-busy="true"] { opacity: .55; transition: opacity var(--fs-fast) ease; }
+[data-results] { transition: opacity var(--fs-base) ease; }
+
+/* Result count + empty state */
+.fs-result-count { font-size: .95rem; font-weight: 600; color: rgb(var(--f-muted-fg)); margin: -0.25rem 0 1rem; min-height: 1.4em; }
+.fs-empty-state { display: grid; justify-items: center; gap: .75rem; text-align: center; padding: 3rem 1rem; color: rgb(var(--f-muted-fg)); }
+.fs-empty-state__icon { font-size: 2.25rem; line-height: 1; width: 4.5rem; height: 4.5rem; display: grid; place-items: center; border-radius: 999px; background: rgb(var(--f-muted)); }
+.fs-empty-state strong { color: rgb(var(--f-fg)); font-size: 1.1rem; }
+
+/* Button loading spinner */
+.fs-btn.is-loading { pointer-events: none; }
+.fs-btn.is-loading::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: fs-spin .7s linear infinite; }
+
+/* Form error feedback */
+.fs-shake { animation: fs-shake 360ms var(--fs-ease); }
+.fs-field-error:not([hidden]), #form-alert:not([hidden]), #page-alert:not([hidden]) { animation: fs-fade-up var(--fs-base) var(--fs-ease) both; }
+
+/* Password field with show/hide button */
+.fs-password { position: relative; }
+.fs-password .fs-input { padding-right: 4.5rem; }
+.fs-password__toggle { position: absolute; z-index: 2; right: .35rem; top: 0; bottom: 0; margin: auto 0; height: 2.25rem; padding: 0 .8rem; border: 0; border-radius: 999px; background: none; color: rgb(var(--f-primary)); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.fs-password__toggle:hover { background: rgb(var(--f-primary) / .08); }
+/* Centred with margins, not transform: main.css nudges every pressed button with a transform */
+.fs-hint { font-size: .85rem; color: rgb(var(--f-muted-fg)); }
+
+/* Checklist motion */
+.fs-progress__bar { transition: width 700ms var(--fs-ease); }
+.fs-item { transition: background-color var(--fs-fast) ease, opacity var(--fs-base) ease, transform var(--fs-base) var(--fs-ease); }
+.fs-item:hover { background: rgb(var(--f-muted) / .6); }
+.fs-item label { transition: color var(--fs-base) ease; }
+.fs-item.is-toggled input[type="checkbox"]:checked { animation: fs-pop 320ms var(--fs-ease); }
+.fs-item.is-new { animation: fs-fade-up var(--fs-base) var(--fs-ease) both; }
+.fs-item.is-leaving { opacity: 0; transform: translateX(16px); }
+.fs-card.is-leaving { opacity: 0; transform: scale(.98); transition: opacity var(--fs-base) ease, transform var(--fs-base) var(--fs-ease); }
+.fs-complete { display: inline-flex; align-items: center; gap: .4rem; margin-top: .75rem; padding: .45rem .9rem; border-radius: 999px; font-weight: 700; font-size: .9rem;
+  background: rgb(var(--fs-success) / .1); color: rgb(var(--fs-success)); animation: fs-fade-up var(--fs-slow) var(--fs-ease) both; }
+
+/* Toast notifications */
+.fs-toasts { position: fixed; z-index: 60; left: 1rem; right: 1rem; bottom: 5.5rem; display: grid; gap: .5rem; justify-items: center; pointer-events: none; }
+@media (min-width: 768px) { .fs-toasts { left: auto; right: 1.5rem; bottom: 1.5rem; justify-items: end; } }
+.fs-toast { pointer-events: auto; max-width: 24rem; padding: .8rem 1.1rem; border-radius: 14px; background: rgb(var(--f-fg)); color: rgb(var(--f-bg)); font-weight: 600; font-size: .95rem; box-shadow: var(--f-shadow-lift); animation: fs-toast-in var(--fs-base) var(--fs-ease) both; transition: opacity var(--fs-base) ease, transform var(--fs-base) var(--fs-ease); }
+.fs-toast.is-leaving { opacity: 0; transform: translateY(8px); }
+
+/* Home page form notice (contact + newsletter are not connected yet) */
+.fs-form-note { margin-top: .75rem; padding: .85rem 1rem; border-radius: 14px; background: rgb(var(--f-primary) / .07); border: 1px solid rgb(var(--f-primary) / .2); color: rgb(var(--f-fg)); font-size: .95rem; line-height: 1.55; animation: fs-fade-up var(--fs-base) var(--fs-ease) both; }
+.fs-form-note a { color: rgb(var(--f-primary)); font-weight: 700; }
+
+/* Home feature cards are now links */
+a.flash-card { text-decoration: none; }  /* colours come from the card's own classes */
+a.flash-card:focus-visible { outline: 2px solid rgb(var(--f-primary)); outline-offset: 3px; }
+.fs-card-cta { margin-top: auto; font-weight: 700; font-size: .95rem; color: rgb(var(--f-primary)); display: inline-flex; gap: .35rem; align-items: center; }
+.fs-card-cta span { transition: transform var(--fs-base) var(--fs-ease); }
+a.flash-card:hover .fs-card-cta span { transform: translateX(4px); }
+.flash-card-hi .fs-card-cta { color: rgb(var(--f-primary-fg)); }
+
+/* =====================================================================
+ * Accessibility fixes found by the axe audit
+ * ===================================================================== */
+.fs-badge--verified { color: rgb(22 101 52); }                       /* was 4.38:1, now above 4.5:1 */
+.fs-step-number { color: rgb(var(--f-primary) / .75) !important; }   /* "01–04" steps on the home page */
+
+/* Comfortable tap targets on touch screens (44px) */
+@media (max-width: 767px) {
+  .fs-footer-grid nav a { padding: .55rem 0; }
+  .fs-footer-grid nav { gap: 0; }
+  .fs-chip { min-height: 44px; }
+  .fs-btn--sm { height: 2.75rem; }
+  .fs-icon-btn { min-width: 44px; min-height: 44px; }
+}
+.fs-icon-btn { min-width: 40px; min-height: 40px; }
+
+/* =====================================================================
+ * Reduced motion: keep every state change, drop the movement
+ * ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  .fs-reveal { opacity: 1; transform: none; }
+  .fs-skeleton__block { animation: none; }
+}
+
+/* Home page fixes */
+#nl-email { flex: 1 1 auto; min-height: 3rem; }   /* collapsed to 24px on phones in the original */
+.fs-link--standalone { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
+.fs-link--standalone:hover { text-decoration: underline; text-underline-offset: 4px; }

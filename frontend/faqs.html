@@ -39,7 +39,8 @@
                     <input class="fs-input" id="search" type="search" placeholder="Search questions, e.g. hostel, clearance, fees" autocomplete="off" data-search>
                     <div class="fs-chips" data-filters role="group" aria-label="Filter"></div>
                 </form>
-                <div data-status class="fs-loading" role="status" aria-live="polite">Loading…</div>
+                <p class="fs-result-count" data-count aria-live="polite"></p>
+                <div data-status role="alert" hidden></div>
                 <div data-results></div>
                 <div class="fs-pagination" data-pagination></div>
             </div>
@@ -53,6 +54,7 @@
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/layout.js"></script>
+    <script src="assets/js/motion.js"></script>
     <script src="assets/js/listing.js"></script>
     <script src="assets/js/pages/faqs.js"></script>
 </body>

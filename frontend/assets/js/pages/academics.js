@@ -13,10 +13,12 @@
     loadFilters: function () {
       return GUIDE_TYPES.map(function (type) { return { value: type, label: util.humanize(type) }; });
     },
-    emptyMessage: 'No academic guides match your search.',
+    emptyMessage: 'No academic guides match your search. Try another topic.',
+    noun: ['guide', 'guides'],
+    skeleton: 'grid-2',
     renderItems: function (guides) {
       return '<div class="fs-grid fs-grid--2">' + guides.map(function (guide) {
-        return '<article class="fs-card">' +
+        return '<article class="fs-card fs-card--interactive">' +
           '<div class="fs-meta" style="margin:0 0 .75rem"><span class="fs-badge fs-badge--primary">' + esc(util.humanize(guide.guideType)) + '</span>' + util.verifiedBadge(guide.verified) + '</div>' +
           '<h2>' + esc(guide.title) + '</h2>' +
           '<p style="margin-top:.5rem">' + esc(guide.description) + '</p>' +

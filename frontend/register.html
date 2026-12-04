@@ -75,7 +75,8 @@
                         <div class="fs-row fs-row--2">
                             <div class="fs-field">
                                 <label for="password">Password</label>
-                                <input class="fs-input" id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+                                <input class="fs-input" id="password" name="password" type="password" autocomplete="new-password" minlength="6" aria-describedby="password-hint" required>
+                                <p class="fs-hint" id="password-hint">At least 6 characters.</p>
                                 <p class="fs-field-error" data-error-for="password" hidden></p>
                             </div>
                             <div class="fs-field">
@@ -99,6 +100,7 @@
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/layout.js"></script>
+    <script src="assets/js/motion.js"></script>
     <script src="assets/js/pages/register.js"></script>
 </body>
 </html>

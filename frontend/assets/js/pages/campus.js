@@ -21,10 +21,12 @@
     loadFilters: function () {
       return BUILDING_TYPES.map(function (type) { return { value: type, label: util.humanize(type) }; });
     },
-    emptyMessage: 'No campus locations match your search.',
+    emptyMessage: 'No campus locations match your search. Try another name or building type.',
+    noun: ['place', 'places'],
+    skeleton: 'grid-3',
     renderItems: function (locations) {
       return '<div class="fs-grid fs-grid--3">' + locations.map(function (place) {
-        return '<article class="fs-card">' +
+        return '<article class="fs-card fs-card--interactive">' +
           '<div class="fs-meta" style="margin:0 0 .75rem"><span class="fs-badge fs-badge--primary">' + esc(util.humanize(place.buildingType)) + '</span>' + util.verifiedBadge(place.verified) + '</div>' +
           '<h2>' + esc(place.locationName) + '</h2>' +
           '<p style="margin-top:.5rem">' + esc(place.description) + '</p>' +

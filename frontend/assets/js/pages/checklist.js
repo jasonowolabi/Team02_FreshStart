@@ -25,7 +25,12 @@
   var greeting = document.getElementById('greeting');
 
   var checklists = [];
+  var renderedOnce = false;
+  var justToggled = null; // itemId the user just ticked, so only that box animates
   var guides = [];
+  var motion = FS.motion;
+  var lastPercent = {};   // checklistId -> % shown last time (so the bar animates from there)
+  var knownItems = {};    // itemId -> true for items already on screen (new ones slide in)
 
   // ---------- Access checks ----------
   var user = FS.session.get();
@@ -62,8 +67,12 @@
   }
 
   function replaceChecklist(updated) {
+    var before = lastPercent[updated.checklistId] || 0;
     checklists = checklists.map(function (c) { return c.checklistId === updated.checklistId ? updated : c; });
     render();
+    if (before < 100 && Math.round(updated.progressPercentage) === 100 && (updated.items || []).length) {
+      motion.toast('Checklist complete. Well done!');
+    }
   }
 
   function guideTitle(guideId) {
@@ -74,7 +83,8 @@
   // ---------- Rendering ----------
   function renderItem(checklist, item) {
     var inputId = 'item-' + checklist.checklistId + '-' + item.itemId;
-    return '<li class="fs-item' + (item.isCompleted ? ' is-done' : '') + '">' +
+    var isNew = !knownItems[item.itemId] && renderedOnce;
+    return '<li class="fs-item' + (item.isCompleted ? ' is-done' : '') + (isNew ? ' is-new' : '') + (item.itemId === justToggled ? ' is-toggled' : '') + '" data-item="' + item.itemId + '">' +
       '<input type="checkbox" id="' + inputId + '" data-toggle="' + item.itemId + '"' + (item.isCompleted ? ' checked' : '') + '>' +
       '<label for="' + inputId + '">' + esc(item.description) + '</label>' +
       '<button type="button" class="fs-icon-btn" data-remove-item="' + item.itemId + '" aria-label="Remove &quot;' + esc(item.description) + '&quot;" title="Remove item">&times;</button>' +
@@ -85,6 +95,7 @@
     var items = checklist.items || [];
     var done = items.filter(function (i) { return i.isCompleted; }).length;
     var percent = Math.round(checklist.progressPercentage || 0);
+    var from = lastPercent.hasOwnProperty(checklist.checklistId) ? lastPercent[checklist.checklistId] : 0;
     var source = checklist.onboardingGuideId ? guideTitle(checklist.onboardingGuideId) : '';
     return '<article class="fs-card" data-checklist="' + checklist.checklistId + '">' +
       '<div class="fs-checklist-head">' +
@@ -96,8 +107,9 @@
         '<button type="button" class="fs-btn fs-btn--danger fs-btn--sm" data-delete-checklist>Delete checklist</button>' +
       '</div>' +
       '<div class="fs-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '">' +
-        '<div class="fs-progress__bar" style="width:' + percent + '%"></div></div>' +
-      '<div class="fs-progress-label"><span>' + done + ' of ' + items.length + ' done</span><span>' + percent + '%</span></div>' +
+        '<div class="fs-progress__bar" style="width:' + from + '%" data-to="' + percent + '"></div></div>' +
+      '<div class="fs-progress-label"><span>' + done + ' of ' + items.length + ' done</span><span data-percent data-from="' + from + '" data-to="' + percent + '">' + from + '%</span></div>' +
+      (percent === 100 && items.length ? '<p class="fs-complete">&#127881; All done. You are ready for resumption!</p>' : '') +
       (items.length ? '<ul class="fs-items">' + items.map(function (item) { return renderItem(checklist, item); }).join('') + '</ul>'
                     : '<p class="fs-empty" style="padding:1.5rem 0 .5rem">No items yet. Add your first one below.</p>') +
       '<form class="fs-add-item" data-add-item>' +
@@ -118,6 +130,21 @@
       return;
     }
     listBox.innerHTML = checklists.map(renderChecklist).join('');
+    if (!renderedOnce) motion.stagger(listBox);
+
+    // Move each progress bar and percentage from its old value to the new one.
+    requestAnimationFrame(function () {
+      listBox.querySelectorAll('.fs-progress__bar').forEach(function (bar) { bar.style.width = bar.getAttribute('data-to') + '%'; });
+      listBox.querySelectorAll('[data-percent]').forEach(function (label) {
+        motion.countUp(label, Number(label.getAttribute('data-from')), Number(label.getAttribute('data-to')), '%');
+      });
+    });
+
+    checklists.forEach(function (c) {
+      lastPercent[c.checklistId] = Math.round(c.progressPercentage || 0);
+      (c.items || []).forEach(function (item) { knownItems[item.itemId] = true; });
+    });
+    renderedOnce = true;
   }
 
   function renderGuideOptions() {
@@ -143,6 +170,7 @@
     var box = event.target.closest('[data-toggle]');
     if (!box) return;
     var checklistId = box.closest('[data-checklist]').getAttribute('data-checklist');
+    justToggled = Number(box.getAttribute('data-toggle'));
     box.disabled = true;
     api.patch('/checklists/' + checklistId + '/items/' + box.getAttribute('data-toggle'), { completed: box.checked })
       .then(replaceChecklist)
@@ -156,10 +184,15 @@
 
     var removeButton = event.target.closest('[data-remove-item]');
     if (removeButton) {
+      var row = removeButton.closest('.fs-item');
       removeButton.disabled = true;
+      row.classList.add('is-leaving'); // slides out while the backend deletes it
+      var started = Date.now();
       api.del('/checklists/' + checklistId + '/items/' + removeButton.getAttribute('data-remove-item'))
-        .then(replaceChecklist)
-        .catch(function (error) { removeButton.disabled = false; handleError(error); });
+        .then(function (updated) {
+          setTimeout(function () { replaceChecklist(updated); }, Math.max(0, 240 - (Date.now() - started)));
+        })
+        .catch(function (error) { row.classList.remove('is-leaving'); removeButton.disabled = false; handleError(error); });
       return;
     }
 
@@ -168,8 +201,11 @@
       if (!confirm('Delete this checklist and all its items? This cannot be undone.')) return;
       deleteButton.disabled = true;
       api.del('/checklists/' + checklistId).then(function () {
-        checklists = checklists.filter(function (c) { return String(c.checklistId) !== checklistId; });
-        render();
+        motion.afterExit(card, 'is-leaving', function () {
+          checklists = checklists.filter(function (c) { return String(c.checklistId) !== checklistId; });
+          render();
+          motion.toast('Checklist deleted.');
+        });
       }).catch(function (error) { deleteButton.disabled = false; handleError(error); });
     }
   });
@@ -182,12 +218,12 @@
     var description = form.elements.description.value.trim();
     if (!description) return;
     var button = form.querySelector('button');
-    button.disabled = true;
+    util.setButtonLoading(button, true, 'Adding…');
     api.post('/checklists/' + checklistId + '/items', { description: description }).then(function (updated) {
       replaceChecklist(updated);
       var input = document.getElementById('new-item-' + checklistId);
       if (input) input.focus();
-    }).catch(function (error) { button.disabled = false; handleError(error); });
+    }).catch(function (error) { util.setButtonLoading(button, false); handleError(error); });
   });
 
   guideSelect.addEventListener('change', updateGuidePreview);
@@ -198,7 +234,7 @@
     var title = titleInput.value.trim();
     if (!title) { titleInput.focus(); return; }
     var button = createForm.querySelector('button[type="submit"]');
-    button.disabled = true;
+    util.setButtonLoading(button, true, 'Creating…');
     api.post('/checklists', {
       title: title,
       onboardingGuideId: guideSelect.value ? Number(guideSelect.value) : null,
@@ -209,16 +245,18 @@
       createForm.reset();
       delete titleInput.dataset.edited;
       updateGuidePreview();
-      showPageMessage('“' + created.title + '” has been added.', true);
+      motion.toast('“' + created.title + '” added.');
       var card = listBox.querySelector('[data-checklist="' + created.checklistId + '"]');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }).catch(handleError).then(function () { button.disabled = false; });
+      if (card) {
+        card.classList.add('fs-enter');
+        card.scrollIntoView({ behavior: motion.reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    }).catch(handleError).then(function () { util.setButtonLoading(button, false); });
   });
 
   // ---------- Initial load ----------
-  status.hidden = false;
-  status.className = 'fs-loading';
-  status.textContent = 'Loading your checklists…';
+  listBox.innerHTML = '<div class="fs-skeleton" aria-hidden="true"><div class="fs-skeleton__block" style="min-height:22rem"></div></div>';
+  listBox.setAttribute('aria-busy', 'true');
 
   Promise.all([
     api.get('/checklists'),
@@ -226,10 +264,12 @@
   ]).then(function (results) {
     checklists = results[0] || [];
     guides = results[1] || [];
+    listBox.removeAttribute('aria-busy');
     renderGuideOptions();
     render();
   }).catch(function (error) {
-    status.hidden = true;
+    listBox.innerHTML = '';
+    listBox.removeAttribute('aria-busy');
     handleError(error);
   });
 })();
