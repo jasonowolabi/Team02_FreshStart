@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an account — FreshStart</title>
+    <meta name="description" content="Create your free FreshStart student account.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" href="assets/fonts/google-fonts-1.css">
+    <link rel="stylesheet" href="assets/fonts/google-fonts-2.css">
+    <link rel="stylesheet" href="assets/fonts/google-fonts-3.css">
+
+    <!-- Site styles: main.css is the original design, app.css adds the new pages -->
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+</head>
+<body>
+<div class="flash-site flex w-full flex-col max-md:pb-20" data-style="warm">
+    <!-- Header is filled in by assets/js/layout.js -->
+    <div data-site-header></div>
+
+    <main id="main" class="fs-main">
+        <section class="fs-page-hero">
+            <div class="fs-container">
+                <span class="flash-bar" aria-hidden="true"></span>
+                <h1>Create your account</h1>
+                <p>It's free for admitted students. Your account keeps your checklist progress saved.</p>
+            </div>
+        </section>
+
+        <section class="fs-section">
+            <div class="fs-container" style="max-width:40rem">
+                <div class="fs-card">
+                    <form id="register-form" class="fs-form" novalidate>
+                        <div id="form-alert" role="alert" hidden></div>
+                        <div class="fs-field">
+                            <label for="fullName">Full name</label>
+                            <input class="fs-input" id="fullName" name="fullName" autocomplete="name" placeholder="e.g. Adaeze Okonkwo" required>
+                            <p class="fs-field-error" data-error-for="fullName" hidden></p>
+                        </div>
+                        <div class="fs-field">
+                            <label for="email">Email address</label>
+                            <input class="fs-input" id="email" name="email" type="email" autocomplete="email" placeholder="you@student.edu.ng" required>
+                            <p class="fs-field-error" data-error-for="email" hidden></p>
+                        </div>
+                        <div class="fs-row fs-row--2">
+                            <div class="fs-field">
+                                <label for="matricNumber">Matric number</label>
+                                <input class="fs-input" id="matricNumber" name="matricNumber" placeholder="e.g. 24CG012345" required>
+                                <p class="fs-field-error" data-error-for="matricNumber" hidden></p>
+                            </div>
+                            <div class="fs-field">
+                                <label for="level">Level</label>
+                                <select class="fs-input" id="level" name="level" required>
+                                    <option value="">Select your level</option>
+                                    <option value="100">100 Level</option>
+                                    <option value="200">200 Level</option>
+                                    <option value="300">300 Level</option>
+                                    <option value="400">400 Level</option>
+                                    <option value="500">500 Level</option>
+                                    <option value="600">600 Level</option>
+                                </select>
+                                <p class="fs-field-error" data-error-for="level" hidden></p>
+                            </div>
+                        </div>
+                        <div class="fs-field">
+                            <label for="department">Department</label>
+                            <input class="fs-input" id="department" name="department" placeholder="e.g. Computer Engineering" required>
+                            <p class="fs-field-error" data-error-for="department" hidden></p>
+                        </div>
+                        <div class="fs-row fs-row--2">
+                            <div class="fs-field">
+                                <label for="password">Password</label>
+                                <input class="fs-input" id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+                                <p class="fs-field-error" data-error-for="password" hidden></p>
+                            </div>
+                            <div class="fs-field">
+                                <label for="confirmPassword">Confirm password</label>
+                                <input class="fs-input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+                                <p class="fs-field-error" data-error-for="confirmPassword" hidden></p>
+                            </div>
+                        </div>
+                        <button type="submit" class="fs-btn fs-btn--block">Create account</button>
+                        <p class="fs-form-footer">Already have an account? <a href="login.html">Log in</a></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer is filled in by assets/js/layout.js -->
+    <div data-site-footer></div>
+</div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/layout.js"></script>
+    <script src="assets/js/pages/register.js"></script>
+</body>
+</html>

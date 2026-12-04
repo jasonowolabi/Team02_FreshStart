@@ -1,40 +1,94 @@
 # FreshStart — Frontend
 
-Static snapshot of the FreshStart landing page, originally designed in Readdy
-(https://readdy.cc/preview/66575054-784b-4873-8550-6b0bdd554c90/16357634/).
+A multi-page website (plain HTML, CSS and JavaScript, no build step) that talks to
+the Spring Boot backend in `../backend`. The design comes from the original Readdy
+prototype.
 
 ## Run it locally
 
-Open `index.html` in a browser, or serve the folder:
+You need **two things running**: the backend and a small web server for the frontend.
+
+**1. Start the backend** (Java 21 + Maven):
 
 ```bash
-cd frontend
-python3 -m http.server 8000   # then visit http://localhost:8000
+cd backend
+mvn spring-boot:run          # API on http://localhost:8080/api/v1
 ```
+
+**2. Serve the frontend**, using either option:
+
+- **VS Code:** install the *Live Server* extension, open `frontend/index.html`,
+  then click **Go Live** (it opens on port 5500).
+- **Terminal:**
+  ```bash
+  cd frontend
+  python3 -m http.server 8000    # then visit http://localhost:8000
+  ```
+
+> Double-clicking `index.html` shows the pages, but the browser blocks calls to the
+> backend from a `file://` page, so login, checklists and search won't work that way.
+> The backend only accepts the addresses listed under `app.cors.allowed-origins` in
+> `backend/src/main/resources/application.yml` (ports 3000, 5173, 5500 and 8000 on localhost).
+
+### Test accounts (created automatically by the backend)
+
+| Role    | Email                          | Password      |
+|---------|--------------------------------|---------------|
+| Student | `amina.okafor@student.edu.ng`  | `Student123!` |
+| Admin   | `admin@freshstart.edu.ng`      | `Admin123!`   |
+
+The backend uses an in-memory database, so new accounts and checklist changes are
+lost when it restarts.
+
+## Pages
+
+| Page              | File              | Backend endpoint(s)                                   | Login needed |
+|-------------------|-------------------|-------------------------------------------------------|--------------|
+| Home              | `index.html`      | `GET /faqs` (FAQ section)                             | No           |
+| My Checklist      | `checklist.html`  | `/checklists/**`, `GET /onboarding-guides`            | Student      |
+| Campus Map        | `campus.html`     | `GET /locations?buildingType=&query=`                 | No           |
+| Academics         | `academics.html`  | `GET /academic-guides?guideType=&query=`              | No           |
+| Student Services  | `services.html`   | `GET /services?query=`                                | No           |
+| FAQs              | `faqs.html`       | `GET /faqs?categoryId=&query=`, `GET /categories`     | No           |
+| Log in            | `login.html`      | `POST /auth/login`                                    | —            |
+| Create account    | `register.html`   | `POST /auth/register`                                 | —            |
+
+After logging in, the token from the backend is kept in the browser's
+`localStorage` and sent with every request. It expires after 24 hours, and the
+user is then sent back to the login page.
 
 ## Structure
 
 ```
 frontend/
-├── index.html            # Home page (all content lives here)
+├── *.html                  # One file per page (see table above)
 └── assets/
     ├── css/
-    │   ├── main.css           # Site styles (compiled Tailwind from Readdy)
-    │   ├── fontawesome.min.css
-    │   └── remixicon.min.css
-    ├── fonts/            # Google Fonts stylesheets (load fonts from fonts.gstatic.com)
-    └── images/           # hero-campus, pre-resumption, campus-navigation, about-freshstart
+    │   ├── main.css        # Original Readdy design (compiled Tailwind, don't edit)
+    │   └── app.css         # Styles for the new pages and components, edit this one
+    ├── js/
+    │   ├── config.js       # Backend address. Change it here if the API moves.
+    │   ├── api.js          # fetch() wrapper, login session, error messages, helpers
+    │   ├── layout.js       # Shared header, menu and footer. Edit navigation here.
+    │   ├── listing.js      # Reusable search + filter + pagination list
+    │   └── pages/          # One script per page
+    ├── fonts/              # Google Fonts stylesheets
+    └── images/
 ```
 
-## Known limitations (things to polish)
+**Adding a page:** copy one of the existing pages (e.g. `services.html`), change the
+title and content, create its script in `assets/js/pages/`, then add a link to
+`NAV_LINKS` in `assets/js/layout.js`.
 
-- **Only the Home page is here.** The About, Guides (`/services`) and Contact
-  nav links still point to the Readdy preview, because those pages were never
-  exported.
-- **No JavaScript.** The original Readdy React bundle was removed: its router is
-  hard-coded to Readdy's preview URL, so it blanked the page when served
-  anywhere else. As a result the mobile menu button and the forms (contact,
-  newsletter) are not wired up yet. The FAQ accordion still works, because it
-  uses native `<details>`.
-- The forms are not connected to the backend (`../backend`) yet.
-- The favicon is still the Readdy logo, and the phone number `(512) 555-0142` is placeholder content.
+**`main.css` caveat:** it only contains the Tailwind classes the original home page
+used, so a Tailwind class you add yourself (e.g. `lg:grid-cols-4`) may do nothing.
+Put new styles in `app.css` instead.
+
+## Not connected yet
+
+- **Contact form and newsletter sign-up** on the home page: the backend has no
+  endpoints for them yet.
+- **Admin pages:** the backend has `/api/v1/admin/**` endpoints for managing content,
+  but there is no admin screen yet. Admins can log in, but they land on the home page.
+- The phone number `(512) 555-0142` and the testimonials on the home page are
+  placeholder content from the prototype.

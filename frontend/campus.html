@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Map — FreshStart</title>
+    <meta name="description" content="Find lecture halls, hostels, the library, health centre and other places on campus.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link rel="stylesheet" href="assets/fonts/google-fonts-1.css">
+    <link rel="stylesheet" href="assets/fonts/google-fonts-2.css">
+    <link rel="stylesheet" href="assets/fonts/google-fonts-3.css">
+
+    <!-- Site styles: main.css is the original design, app.css adds the new pages -->
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+</head>
+<body>
+<div class="flash-site flex w-full flex-col max-md:pb-20" data-style="warm">
+    <!-- Header is filled in by assets/js/layout.js -->
+    <div data-site-header></div>
+
+    <main id="main" class="fs-main">
+        <section class="fs-page-hero">
+            <div class="fs-container">
+                <span class="flash-bar" aria-hidden="true"></span>
+                <h1>Campus Map</h1>
+                <p>Find lecture halls, hostels, the library, the health centre and more, with directions in Google Maps.</p>
+            </div>
+        </section>
+
+        <section class="fs-section">
+            <div class="fs-container">
+                <form class="fs-toolbar" role="search">
+                    <label class="sr-only" for="search">Search campus locations</label>
+                    <input class="fs-input" id="search" type="search" placeholder="Search places, e.g. library, LT1, clinic" autocomplete="off" data-search>
+                    <div class="fs-chips" data-filters role="group" aria-label="Filter"></div>
+                </form>
+                <div data-status class="fs-loading" role="status" aria-live="polite">Loading…</div>
+                <div data-results></div>
+                <div class="fs-pagination" data-pagination></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer is filled in by assets/js/layout.js -->
+    <div data-site-footer></div>
+</div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/layout.js"></script>
+    <script src="assets/js/listing.js"></script>
+    <script src="assets/js/pages/campus.js"></script>
+</body>
+</html>
